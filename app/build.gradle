@@ -3,15 +3,15 @@ apply plugin: 'org.jetbrains.kotlin.android'
 
 // ── 读取 local.properties 里的 AMAP_KEY 与签名密码（该文件不入库） ──
 def amapKey = ''
-def storePassword = ''
-def keyPassword = ''
+def keystoreStorePass = ''
+def keystoreKeyPass = ''
 def localPropsFile = rootProject.file('local.properties')
 if (localPropsFile.exists()) {
     def props = new Properties()
     localPropsFile.withInputStream { props.load(it) }
     amapKey = props.getProperty('AMAP_KEY', '')
-    storePassword = props.getProperty('MOCKLOC_STORE_PASSWORD', '')
-    keyPassword = props.getProperty('MOCKLOC_KEY_PASSWORD', '')
+    keystoreStorePass = props.getProperty('MOCKLOC_STORE_PASSWORD', '')
+    keystoreKeyPass = props.getProperty('MOCKLOC_KEY_PASSWORD', '')
 }
 
 android {
@@ -22,9 +22,9 @@ android {
     signingConfigs {
         release {
             storeFile file('../signing/mockloc-release.jks')
-            storePassword storePassword
+            storePassword = keystoreStorePass
             keyAlias 'mockloc'
-            keyPassword keyPassword
+            keyPassword = keystoreKeyPass
         }
     }
 
