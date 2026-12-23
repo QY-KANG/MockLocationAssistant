@@ -1,0 +1,20 @@
+// 顶层构建脚本：集中声明插件版本，交给各模块 apply
+buildscript {
+    ext.kotlin_version = '1.9.24'
+    ext.agp_version = '8.5.2'
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath "com.android.tools.build:gradle:$agp_version"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+// 仓库统一在 settings.gradle 的 dependencyResolutionManagement 中声明，
+// 这里不再重复 allprojects{repositories}，避免与 FAIL_ON_PROJECT_REPOS 冲突。
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

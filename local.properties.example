@@ -1,0 +1,6 @@
+# 复制本文件为 local.properties（Android Studio 通常会自动生成本文件并填入 sdk.dir）
+# 本文件包含密钥，已被 .gitignore 忽略，切勿提交到 Git
+sdk.dir=C\:\\Users\\你的用户名\\AppData\\Local\\Android\\Sdk
+AMAP_KEY=你的高德KEY
+MOCKLOC_STORE_PASSWORD=你的签名库密码
+MOCKLOC_KEY_PASSWORD=你的签名密钥密码

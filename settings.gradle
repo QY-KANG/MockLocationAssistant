@@ -1,0 +1,19 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        // Xposed/LSPatch 模块编译所需的 API（仅编译期，不打包进 APK）
+        maven { url 'https://api.xposed.info/' }
+        // 高德地图 AAR 若放在 app/libs，由 fileTree 引入，无需此处配置
+    }
+}
+rootProject.name = "MockLocationAssistant"
+include ':app'

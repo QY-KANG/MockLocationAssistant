@@ -1,0 +1,102 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+// ── 读取 local.properties 里的 AMAP_KEY 与签名密码（该文件不入库） ──
+def amapKey = ''
+def storePassword = ''
+def keyPassword = ''
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    def props = new Properties()
+    localPropsFile.withInputStream { props.load(it) }
+    amapKey = props.getProperty('AMAP_KEY', '')
+    storePassword = props.getProperty('MOCKLOC_STORE_PASSWORD', '')
+    keyPassword = props.getProperty('MOCKLOC_KEY_PASSWORD', '')
+}
+
+android {
+    namespace 'com.example.mockloc'
+    compileSdk 35
+
+    // 正式签名配置（密钥在项目上一级 signing/ 目录）
+    signingConfigs {
+        release {
+            storeFile file('../signing/mockloc-release.jks')
+            storePassword storePassword
+            keyAlias 'mockloc'
+            keyPassword keyPassword
+        }
+    }
+
+    defaultConfig {
+        // 正式发布请改成你自己的唯一包名，否则无法上架、也无法覆盖安装
+        applicationId "com.example.mockloc"
+        minSdk 23
+        targetSdk 34          // 兼容到 Android 15 设备；用 34 规避 15 的强制边到边等变更
+        versionCode 1
+        versionName "1.0.0"
+
+        buildConfigField "String", "AMAP_KEY", "\"${amapKey}\""
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // 两个地图方案：amap=高德(需KEY+AAR) / osm=免KEY(网页地图，零依赖)
+    flavorDimensions 'map'
+    productFlavors {
+        amap {
+            dimension 'map'
+            manifestPlaceholders = [AMAP_KEY: amapKey]
+        }
+        osm {
+            dimension 'map'
+            manifestPlaceholders = [AMAP_KEY: '']
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+
+    // 本 App 的核心就是模拟定位，ACCESS_MOCK_LOCATION 是必需权限。
+    // lint 默认把它当作错误，这里显式关闭该检查，避免阻断 release 打包。
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+        disable += ['MockLocation', 'ProtectedPermissions']
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.fragment:fragment-ktx:1.8.4'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.8.4'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+
+    // Xposed/LSPatch 模块 API：仅编译期需要，运行时由 LSPatch/框架提供，不打包进 APK。
+    // 用 compileOnly，避免把 xposed api 打进控制器本体。
+    compileOnly 'de.robv.android.xposed:api:82'
+
+    // 高德 SDK：只给 amap flavor 用。把你从高德开放平台下载的 3D地图/搜索 AAR 放进 app/libs/，
+    // 下面这行会自动引入。不放 AAR 不影响 osm 版构建（推荐先用 osm 版跑通）。
+    amapImplementation fileTree(dir: 'libs', include: ['*.aar', '*.jar'])
+}

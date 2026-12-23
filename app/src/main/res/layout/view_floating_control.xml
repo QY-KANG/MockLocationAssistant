@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/fvRoot"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_floating"
+    android:padding="8dp">
+
+    <!-- 顶部拖动条 + 关闭按钮 -->
+    <LinearLayout
+        android:id="@+id/fvDragHandle"
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="定位操控（可拖动）"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:paddingStart="6dp" />
+
+        <ImageButton
+            android:id="@+id/fvBtnClose"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/ic_close"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="关闭悬浮窗" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/fvBtnPause"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="⏸ 暂停"
+        android:textSize="12sp" />
+
+    <Button
+        android:id="@+id/fvBtnFav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="切换收藏点"
+        android:textSize="12sp" />
+
+    <Button
+        android:id="@+id/fvBtnStop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="恢复真实定位"
+        android:textSize="12sp"
+        android:backgroundTint="#E53935"
+        android:textColor="#FFFFFF" />
+</LinearLayout>

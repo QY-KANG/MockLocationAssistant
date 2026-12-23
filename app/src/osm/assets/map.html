@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>地图</title>
+    <!-- Leaflet：轻量开源地图库，从公共 CDN 加载（首次使用需联网） -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        html, body, #map { width: 100%; height: 100%; margin: 0; padding: 0; }
+        #map { background: #e8eef3; }
+    </style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // 初始化地图，默认北京
+    var map = L.map('map').setView([39.9042, 116.4074], 12);
+
+    // OpenStreetMap 瓦片（免 KEY）
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    var markerLayer = L.layerGroup().addTo(map);
+    var routeLayer = L.layerGroup().addTo(map);
+
+    // ── 供 Kotlin 调用的 JS 函数 ──
+    window.moveTo = function (lat, lng, zoom) {
+        map.flyTo([lat, lng], zoom || 15, { duration: 0.6 });
+    };
+
+    window.addMarker = function (lat, lng, title) {
+        markerLayer.clearLayers();
+        var m = L.marker([lat, lng]).addTo(markerLayer);
+        if (title) m.bindPopup(title).openPopup();
+        map.panTo([lat, lng]);
+    };
+
+    window.clearMarkers = function () {
+        markerLayer.clearLayers();
+        routeLayer.clearLayers();
+    };
+
+    window.drawRoute = function (points) {
+        routeLayer.clearLayers();
+        var latlngs = points.map(function (p) { return [p[0], p[1]]; });
+        L.polyline(latlngs, { color: '#1a73e8', weight: 5, opacity: 0.85 }).addTo(routeLayer);
+        if (latlngs.length) map.fitBounds(L.latLngBounds(latlngs).pad(0.2));
+    };
+
+    // ── 长按选点：Leaflet 没有原生长按，这里用 touch/mouse 计时模拟 ──
+    var longPressTimer = null, startX = 0, startY = 0;
+    function startPress(x, y) {
+        startX = x; startY = y;
+        longPressTimer = setTimeout(function () {
+            var point = L.point(x, y);
+            var latlng = map.containerPointToLatLng(point);
+            if (window.AndroidMap && window.onLongClick) {
+                window.onLongClick(latlng.lat, latlng.lng);
+            }
+            longPressTimer = null;
+        }, 550);
+    }
+    function cancelPress() {
+        if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+    }
+    map.on('mousedown', function (e) { startPress(e.containerPoint.x, e.containerPoint.y); });
+    map.on('touchstart', function (e) {
+        var t = e.touches[0];
+        var rect = map.getContainer().getBoundingClientRect();
+        startPress(t.clientX - rect.left, t.clientY - rect.top);
+    });
+    map.on('mousemove', function (e) {
+        if (longPressTimer && Math.abs(e.containerPoint.x - startX) + Math.abs(e.containerPoint.y - startY) > 8) cancelPress();
+    });
+    map.on('touchmove', cancelPress);
+    map.on('mouseup', cancelPress);
+    map.on('touchend', cancelPress);
+    map.on('contextmenu', function (e) { L.DomEvent.preventDefault(e); });
+</script>
+</body>
+</html>
